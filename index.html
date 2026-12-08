@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorteador de Times · Vôlei</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-ball">🏐</span>
+      <div>
+        <h1>Sorteador de Times</h1>
+        <p>Times equilibrados pelo nível dos jogadores</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Coluna esquerda: jogadores -->
+    <section class="card" id="players-card">
+      <div class="card-head">
+        <h2>Jogadores</h2>
+        <span class="pill" id="counter">0 presentes de 0</span>
+      </div>
+
+      <form id="add-form" class="add-form" autocomplete="off">
+        <input type="text" id="name-input" placeholder="Nome do jogador" maxlength="40" />
+        <div class="stars stars-input" id="level-input" data-value="3" aria-label="Nível"></div>
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+      </form>
+
+      <details class="bulk" id="bulk">
+        <summary>📋 Colar lista de nomes</summary>
+        <p class="hint">Um nome por linha. Para informar o nível, coloque o número no final (1 a 5): <code>Ana 4</code>, <code>João - 2</code>. Sem número, o nível é 3.</p>
+        <textarea id="bulk-input" rows="6" placeholder="1. Ana 5&#10;2. João 3&#10;3. Pedro&#10;..."></textarea>
+        <button type="button" class="btn btn-secondary" id="bulk-add">Adicionar todos</button>
+      </details>
+
+      <div class="list-actions">
+        <button type="button" class="link-btn" id="check-all">Marcar todos</button>
+        <button type="button" class="link-btn" id="uncheck-all">Desmarcar todos</button>
+        <span class="spacer"></span>
+        <button type="button" class="link-btn danger" id="clear-all">Limpar tudo</button>
+      </div>
+
+      <ul class="player-list" id="player-list"></ul>
+      <div class="empty" id="empty-list">
+        <span>👥</span>
+        <p>Nenhum jogador ainda.<br />Adicione acima ou cole uma lista.</p>
+      </div>
+    </section>
+
+    <!-- Coluna direita: configuração + resultado -->
+    <section class="right-col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Sorteio</h2>
+        </div>
+        <label class="field-label">Jogadores por time</label>
+        <div class="segmented" id="team-size">
+          <button type="button" data-size="2">2</button>
+          <button type="button" data-size="3">3</button>
+          <button type="button" data-size="4">4</button>
+          <button type="button" data-size="5">5</button>
+        </div>
+        <p class="preview" id="preview">—</p>
+        <button type="button" class="btn btn-primary btn-big" id="draw-btn">🎲 Sortear times</button>
+        <p class="error" id="draw-error"></p>
+      </div>
+
+      <div class="card result-card hidden" id="result-card">
+        <div class="card-head">
+          <h2>Times</h2>
+          <span class="pill" id="balance-pill"></span>
+        </div>
+        <div class="teams" id="teams"></div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-secondary" id="redraw-btn">🔄 Sortear de novo</button>
+          <button type="button" class="btn btn-whats" id="share-btn">💬 Copiar para WhatsApp</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
