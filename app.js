@@ -9,6 +9,7 @@ const DEFAULT_LEVEL = 3;
 const state = {
   players: [],   // { id, name, level (1-5), present (bool) }
   teamSize: 4,
+  useLevels: true, // false = sorteio aleatório, sem estrelas
   lastTeams: null,
 };
 
@@ -31,7 +32,7 @@ function toast(msg) {
 
 /* ---------- Persistência ---------- */
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ players: state.players, teamSize: state.teamSize }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ players: state.players, teamSize: state.teamSize, useLevels: state.useLevels }));
 }
 function load() {
   try {
@@ -45,6 +46,7 @@ function load() {
       }));
     }
     if (data && [2, 3, 4, 5].includes(data.teamSize)) state.teamSize = data.teamSize;
+    if (data && typeof data.useLevels === "boolean") state.useLevels = data.useLevels;
   } catch (_) { /* ignora dados corrompidos */ }
 }
 
@@ -168,6 +170,18 @@ function drawTeams(players, k) {
     .map((t) => t.slice().sort((x, y) => y.level - x.level || x.name.localeCompare(y.name)));
 }
 
+/** Sorteio puramente aleatório: embaralha e divide, sem olhar o nível. */
+function drawRandom(players, k) {
+  const shuffled = shuffle(players);
+  const teams = [];
+  let i = 0;
+  for (const size of teamSizes(players.length, k)) {
+    teams.push(shuffled.slice(i, i + size).sort((a, b) => a.name.localeCompare(b.name)));
+    i += size;
+  }
+  return teams;
+}
+
 /* ---------- Renderização ---------- */
 function renderPlayers() {
   const list = $("#player-list");
@@ -195,6 +209,17 @@ function renderPlayers() {
   const present = state.players.filter((p) => p.present).length;
   $("#counter").textContent = `${present} presentes de ${state.players.length}`;
   $("#empty-list").classList.toggle("hidden", state.players.length > 0);
+}
+
+function renderMode() {
+  document.body.classList.toggle("no-levels", !state.useLevels);
+  $("#levels-toggle").checked = state.useLevels;
+  $("#toggle-desc").textContent = state.useLevels
+    ? "Usa as estrelas para equilibrar os times"
+    : "Desligado: sorteio 100% aleatório";
+  $("#subtitle").textContent = state.useLevels
+    ? "Times equilibrados pelo nível dos jogadores"
+    : "Sorteio aleatório de times";
 }
 
 function renderConfig() {
@@ -246,7 +271,8 @@ function renderTeams(teams) {
   const avgs = teams.map(avg);
   const diff = Math.max(...avgs) - Math.min(...avgs);
   const pill = $("#balance-pill");
-  pill.className = "pill " + (diff <= 0.35 ? "good" : "ok");
+  pill.classList.toggle("good", diff <= 0.35);
+  pill.classList.toggle("ok", diff > 0.35);
   pill.textContent = diff <= 0.35
     ? `⚖️ Muito equilibrado (Δ ${fmt(diff)})`
     : `⚖️ Diferença de média: ${fmt(diff)}`;
@@ -256,6 +282,7 @@ function renderTeams(teams) {
 
 function commit() {
   save();
+  renderMode();
   renderPlayers();
   renderConfig();
 }
@@ -269,7 +296,9 @@ function doDraw() {
     return;
   }
   err.textContent = "";
-  state.lastTeams = drawTeams(present, state.teamSize);
+  state.lastTeams = state.useLevels
+    ? drawTeams(present, state.teamSize)
+    : drawRandom(present, state.teamSize);
   renderTeams(state.lastTeams);
   if (window.innerWidth <= 860) $("#result-card").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -277,7 +306,7 @@ function doDraw() {
 function shareText(teams) {
   const lines = ["🏐 *Times do vôlei*", ""];
   teams.forEach((t, i) => {
-    lines.push(`*Time ${i + 1}* (média ${fmt(avg(t))})`);
+    lines.push(state.useLevels ? `*Time ${i + 1}* (média ${fmt(avg(t))})` : `*Time ${i + 1}*`);
     t.forEach((p) => lines.push(`• ${p.name}`));
     lines.push("");
   });
@@ -369,6 +398,13 @@ function init() {
       $("#draw-error").textContent = "";
       commit();
     }));
+
+  $("#levels-toggle").addEventListener("change", (e) => {
+    state.useLevels = e.target.checked;
+    state.lastTeams = null; // resultado anterior foi feito no outro modo
+    $("#result-card").classList.add("hidden");
+    commit();
+  });
 
   $("#draw-btn").addEventListener("click", doDraw);
   $("#redraw-btn").addEventListener("click", doDraw);

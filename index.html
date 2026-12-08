@@ -17,7 +17,7 @@
       <span class="brand-ball">🏐</span>
       <div>
         <h1>Sorteador de Times</h1>
-        <p>Times equilibrados pelo nível dos jogadores</p>
+        <p id="subtitle">Times equilibrados pelo nível dos jogadores</p>
       </div>
     </div>
   </header>
@@ -32,14 +32,14 @@
 
       <form id="add-form" class="add-form" autocomplete="off">
         <input type="text" id="name-input" placeholder="Nome do jogador" maxlength="40" />
-        <div class="stars stars-input" id="level-input" data-value="3" aria-label="Nível"></div>
+        <div class="stars stars-input level-only" id="level-input" data-value="3" aria-label="Nível"></div>
         <button type="submit" class="btn btn-primary">Adicionar</button>
       </form>
 
       <details class="bulk" id="bulk">
         <summary>📋 Colar lista de nomes</summary>
-        <p class="hint">Um nome por linha. Para informar o nível, coloque o número no final (1 a 5): <code>Ana 4</code>, <code>João - 2</code>. Sem número, o nível é 3.</p>
-        <textarea id="bulk-input" rows="6" placeholder="1. Ana 5&#10;2. João 3&#10;3. Pedro&#10;..."></textarea>
+        <p class="hint">Um nome por linha.<span class="level-only"> Para informar o nível, coloque o número no final (1 a 5): <code>Ana 4</code>, <code>João - 2</code>. Sem número, o nível é 3.</span></p>
+        <textarea id="bulk-input" rows="6" placeholder="1. Ana&#10;2. João&#10;3. Pedro&#10;..."></textarea>
         <button type="button" class="btn btn-secondary" id="bulk-add">Adicionar todos</button>
       </details>
 
@@ -63,6 +63,14 @@
         <div class="card-head">
           <h2>Sorteio</h2>
         </div>
+        <label class="toggle-row" for="levels-toggle">
+          <span class="toggle-text">
+            <strong>⚖️ Equilibrar por nível</strong>
+            <small id="toggle-desc">Usa as estrelas para equilibrar os times</small>
+          </span>
+          <input type="checkbox" id="levels-toggle" class="toggle" checked />
+        </label>
+
         <label class="field-label">Jogadores por time</label>
         <div class="segmented" id="team-size">
           <button type="button" data-size="2">2</button>
@@ -78,7 +86,7 @@
       <div class="card result-card hidden" id="result-card">
         <div class="card-head">
           <h2>Times</h2>
-          <span class="pill" id="balance-pill"></span>
+          <span class="pill level-only" id="balance-pill"></span>
         </div>
         <div class="teams" id="teams"></div>
         <div class="result-actions">
